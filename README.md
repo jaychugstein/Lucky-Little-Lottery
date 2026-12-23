@@ -47,10 +47,10 @@ You can set them to on, party only or off, with three brightness levels, in **Se
 The POOM's screen is an OLED. Like any OLED, a picture left on it for days can burn in and leave a faint shadow for good. A miner is exactly the kind of thing you leave running, so by default the screen **dims after a minute** and **switches off after ten**. The lights keep breathing green, so you can still see it's mining. Press any button and the screen comes back. A found block wakes it by itself. If you'd rather keep it lit, set **Screen** to **Always on** in Settings.
 
 <p align="center">
-  <img src="pictures/mining.gif" alt="Mining on a real POOM. The lights breathe green, then a share comes in and they party" width="520">
+  <img src="pictures/speed.jpg" alt="Lucky Little Lottery 1.0.2 mining on a real POOM: 143 KH/s, 24 shares, 24 °C" width="520">
 </p>
 
-<p align="center"><i>On a real POOM: mining, glowing green, and then a share comes in.</i></p>
+<p align="center"><i>On a real POOM: mining at 143 KH/s.</i></p>
 
 ## The odds
 
@@ -142,12 +142,6 @@ A community-run pool that's been going since 2023, kept up by donations rather t
 Choose **Type my own** and enter any pool as `name:port`. If your pool stops answering, the app moves on to the next one on the list and tries yours again after 10 minutes.
 
 ## Speed and safety
-
-<p align="center">
-  <img src="pictures/speed.jpg" alt="Lucky Little Lottery 1.0.2 on a real POOM: 143 KH/s, 24 shares, 24 °C" width="520">
-</p>
-
-<p align="center"><i>Version 1.0.2 on a real POOM: 143 KH/s.</i></p>
 
 On a real POOM it guesses at about **143 KH/s**, up from 130 in version 1.0.1. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
 
