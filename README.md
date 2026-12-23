@@ -8,7 +8,7 @@
   <a href="https://jaychugstein.github.io/POOM-Apps/#LuckyLittleLottery"><img src="https://jaychugstein.github.io/POOM-Apps/images/install.png" alt="Install on your POOM" width="200"></a>
 </p>
 
-**Your POOM buys a lottery ticket about 143,000 times a second. Every one is a real shot at a real Bitcoin block. The odds are terrible, and that's the fun.**
+**Your POOM buys a lottery ticket about 146,000 times a second. Every one is a real shot at a real Bitcoin block. The odds are terrible, and that's the fun.**
 
 Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/The-POOM/the_poom) handheld. Leave it open and it guesses for as long as you like. If one guess ever wins, the whole block reward, 3.125 BTC plus fees, goes straight to your own Bitcoin address. Nobody shares it with you, and nobody takes a cut.
 
