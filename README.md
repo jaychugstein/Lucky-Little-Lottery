@@ -8,7 +8,7 @@
   <a href="https://jaychugstein.github.io/POOM-Apps/#LuckyLittleLottery"><img src="https://jaychugstein.github.io/POOM-Apps/images/install.png" alt="Install on your POOM" width="200"></a>
 </p>
 
-**Your POOM buys a lottery ticket about 130,000 times a second. Every one is a real shot at a real Bitcoin block. The odds are terrible, and that's the fun.**
+**Your POOM buys a lottery ticket about 143,000 times a second. Every one is a real shot at a real Bitcoin block. The odds are terrible, and that's the fun.**
 
 Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/The-POOM/the_poom) handheld. Leave it open and it guesses for as long as you like. If one guess ever wins, the whole block reward, 3.125 BTC plus fees, goes straight to your own Bitcoin address. Nobody shares it with you, and nobody takes a cut.
 
@@ -16,7 +16,7 @@ Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/T
   <img src="pictures/title.gif" alt="The title: letters drop onto a scratch ticket, the silver panel is scratched off, and the POOM's lights follow along">
 </p>
 
-**Version 1.0.1** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
+**Version 1.0.2** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
 
 ## What you see
 
@@ -47,31 +47,31 @@ You can set them to on, party only or off, with three brightness levels, in **Se
 The POOM's screen is an OLED. Like any OLED, a picture left on it for days can burn in and leave a faint shadow for good. A miner is exactly the kind of thing you leave running, so by default the screen **dims after a minute** and **switches off after ten**. The lights keep breathing green, so you can still see it's mining. Press any button and the screen comes back. A found block wakes it by itself. If you'd rather keep it lit, set **Screen** to **Always on** in Settings.
 
 <p align="center">
-  <img src="pictures/mining.gif" alt="Mining at 130 KH/s on a real POOM. The lights breathe green, then a share comes in and they party" width="520">
+  <img src="pictures/mining.gif" alt="Mining on a real POOM. The lights breathe green, then a share comes in and they party" width="520">
 </p>
 
-<p align="center"><i>On a real POOM: mining at 130 KH/s, glowing green, and then a share comes in.</i></p>
+<p align="center"><i>On a real POOM: mining, glowing green, and then a share comes in.</i></p>
 
 ## The odds
 
-Here's the honest maths, at the POOM's 130 KH/s and Bitcoin's difficulty in December 2026 (about 135 trillion).
+Here's the honest maths, at the POOM's 143 KH/s and Bitcoin's difficulty in December 2026 (about 135 trillion).
 
-To find a block, one guess has to beat odds of about **1 in 578,000,000,000,000,000,000,000**. Your POOM makes 130,000 of those guesses every second. That works out to:
+To find a block, one guess has to beat odds of about **1 in 578,000,000,000,000,000,000,000**. Your POOM makes 143,000 of those guesses every second. That works out to:
 
 | | Your POOM's chance of a block |
 | --- | --- |
-| **Today** | 1 in 51 trillion |
-| **This year** | 1 in 141 billion |
-| **Average wait** | 141 billion years |
+| **Today** | 1 in 47 trillion |
+| **This year** | 1 in 128 billion |
+| **Average wait** | 128 billion years |
 
 To put that in perspective:
 
-- **The universe is about 13.8 billion years old.** Your average wait is about **ten universes** long. The Sun will burn out long before your turn comes up.
-- **A single Lotto 6/49 ticket** (1 in 13,983,816) is about **3.7 million times** more likely to win the jackpot than your POOM is to find a block today.
+- **The universe is about 13.8 billion years old.** Your average wait is about **nine universes** long. The Sun will burn out long before your turn comes up.
+- **A single Lotto 6/49 ticket** (1 in 13,983,816) is about **3.3 million times** more likely to win the jackpot than your POOM is to find a block today.
 - In fact, your POOM finding a block today is only about **4 times likelier** than you **winning the 6/49 jackpot two draws in a row**.
-- An American is about **93,000 times** more likely to be **struck by lightning** this year than your POOM is to find a block this year.
+- An American is about **85,000 times** more likely to be **struck by lightning** this year than your POOM is to find a block this year.
 - Mining for a whole year gives you about the same odds as **flipping a coin and getting heads 37 times in a row**. Mining today is more like 45 heads in a row.
-- If someone picked **one person at random out of everyone on Earth**, you'd be about **17 times** more likely to be the one picked than your POOM is to find a block this year.
+- If someone picked **one person at random out of everyone on Earth**, you'd be about **15 times** more likely to be the one picked than your POOM is to find a block this year.
 
 **Every guess is a fresh ticket.** Nothing builds up, and the POOM is never "due". A guess made in the first second has exactly the same chance as one made after ten years.
 
@@ -143,18 +143,26 @@ Choose **Type my own** and enter any pool as `name:port`. If your pool stops ans
 
 ## Speed and safety
 
-On a real POOM it guesses at about **130 KH/s**. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
+<p align="center">
+  <img src="pictures/speed.jpg" alt="Lucky Little Lottery 1.0.2 on a real POOM: 143 KH/s, 24 shares, 24 °C" width="520">
+</p>
+
+<p align="center"><i>Version 1.0.2 on a real POOM: 143 KH/s.</i></p>
+
+On a real POOM it guesses at about **143 KH/s**, up from 130 in version 1.0.1. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
 
 How it gets there:
 
 - It uses the chip's built-in SHA-256 hashing circuit, writes only the parts of each guess that change, and only reads a whole answer when it could be a share.
+- On the POOM's chip, the circuit sits on a slow 40 MHz connection, so most of the time goes to talking to it. Since 1.0.2, while the circuit works on one guess, the app already writes in the next one. And instead of just waiting for the circuit, the chip makes extra guesses of its own in plain software.
+- Each time it opens, a speed test tries every way of hashing, checks each one against plain software, and keeps the fastest one that gives the right answers. If none of the new ways is faster, it uses 1.0.1's way.
+- Every guess that could be a share or a new best is worked out again in plain software before it counts, and two guesses in every batch are spot-checked. If the circuit ever disagrees, or stays busy, the app steps back to a plainer way, so a guess is never wrong, only slower.
 - The guessing loop runs from the chip's fastest internal memory, and pauses for Wi-Fi and the screen only about eight times a second.
-- When it opens, it checks the circuit against plain software. If they ever disagree, it uses software, so a guess is never wrong, only slower.
 - It never starts Bluetooth, Thread, Zigbee or any part it doesn't need, and runs the chip at its full rated 240 MHz with power saving off.
 
 What keeps your POOM safe:
 
-- **No overclocking and no voltage changes.** Nothing is pushed past what the chip is rated for.
+- **No overclocking and no voltage changes.** Nothing is pushed past what the chip is rated for. The 1.0.2 speed-up only changes the order of the same steps.
 - **Heat guard.** Full speed up to 65 °C, then a little less work for every degree. It stops at 75 °C and starts again below 55 °C. The chip's own hardware alarm at 75 °C backs it up, and if the temperature sensor ever can't be read, it stops mining to be safe.
 - Freeze checks and power-dip protection stay on.
 - The lights are capped at a quarter of full power.
@@ -163,7 +171,7 @@ What keeps your POOM safe:
 
 ## What it doesn't do
 
-- **It won't make you money.** At 130 KH/s, the average wait for a block is billions of years. It's a lottery ticket that never stops printing, and a fun way to watch Bitcoin work. It's not an investment.
+- **It won't make you money.** At 143 KH/s, the average wait for a block is billions of years. It's a lottery ticket that never stops printing, and a fun way to watch Bitcoin work. It's not an investment.
 - **It never asks for your seed words or private keys.** It only needs the public address that you'd give someone to pay you.
 - **It never sends anything anywhere but your pool.** It talks to the pool you pick and nothing else.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 (December 2026)
+
+- Faster: about 143 KH/s on a real POOM, up from 130.
+- While the hashing circuit works on one guess, the app already writes in the next one, and the chip makes extra guesses of its own in software instead of waiting.
+- The speed test now tries each way of hashing when the app opens, checks it against plain software, and keeps the fastest one that gives the right answers. The slowest it can pick is 1.0.1's way.
+- Every guess that could count is worked out again in software before it's used, and two guesses in every batch are spot-checked. Three wrong answers, or a circuit that stays busy, and it steps back to a plainer way.
+- The heat guard, freeze checks and power-dip protection are unchanged. No overclocking and no voltage changes.
+
 ## 1.0.1 (December 2026)
 
 - The pool list marks FindMyBlock as Jay's pick, with one line about each pool.

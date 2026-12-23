@@ -291,7 +291,7 @@ static int tune_step(void){int i=0;while(i<6&&tune>tend(i))i++;return i;}
 static void speed_task(void *a){double r=miner_speed_test(1800);SV.speed=r;speed_done=true;vTaskDelete(NULL);}
 static void step_tune(void){
     int before=tune_step();
-    if(before==4&&tune==tend(3)+1)xTaskCreate(speed_task,"speed",4096,NULL,2,NULL);
+    if(before==4&&tune==tend(3)+1)xTaskCreate(speed_task,"speed",6144,NULL,2,NULL);
     if(before==4&&tune>=tend(4)&&!speed_done)return;             // hold the step until the test is really done
     if(before==5&&tune==tend(4)+1){char a[80];full_addr(a);pool_start(SV.pool,SV.custom,a);}
     tune++;

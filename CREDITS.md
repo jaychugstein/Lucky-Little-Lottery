@@ -4,18 +4,18 @@
 
 This project stands on other people's work:
 
-- **NerdMiner v2** by BitMaker-hub, https://github.com/BitMaker-hub/NerdMiner_v2 (MIT License, Copyright (c) 2023 Bitmaker). The best known tiny Bitcoin miner. We studied how it talks to pools and how it uses the chip's hashing hardware.
+- **NerdMiner v2** by BitMaker-hub, https://github.com/BitMaker-hub/NerdMiner_v2 (MIT License, Copyright (c) 2023 Bitmaker). The best known tiny Bitcoin miner. We studied how it talks to pools and how it uses the chip's hashing hardware. Its idea of running a software miner next to the hardware one is what 1.0.2 does in the circuit's waits.
 - **HAN Miner** (HAN SOLO Miner) by Valerio Vaccaro, https://github.com/valerio-vaccaro/HAN (Copyright (c) 2022 Valerio Vaccaro), the project NerdMiner grew from.
 - **Blockstream Jade**, https://github.com/Blockstream/Jade, whose hashing code NerdMiner built on.
 - **pool.nerdminers.org**, looked after by golden-guy, a free pool for tiny miners.
 - **nerdminer-axehub** by dwespl, https://github.com/dwespl/nerdminer-axehub (MIT License), **SparkMiner** by SneezeGUI, https://github.com/SneezeGUI/SparkMiner (GPL-3.0), and **ESPressMiner32** by brenner23, https://github.com/brenner23/ESPressMiner32. We learned from their speed ideas. No SparkMiner code is used, because its licence would then cover this whole app.
 - **Jersey 10** lettering by The Soft Type Project Authors, https://github.com/scfried/soft-type-jersey, and **Tiny5** by The Tiny5 Project Authors, https://github.com/Gissio/font_tiny5. Both SIL Open Font License 1.1.
-- **NMMiner** by NMminer1024, https://github.com/NMminer1024/NMMiner. Its published ESP32-C5 speed is our target. Its source code is not public and none of it is used here.
+- **NMMiner** by NMminer1024, https://github.com/NMminer1024/NMMiner. Its published ESP32-C5 speed, 150 KH/s, is our target, and showed that the POOM's chip could go faster. Its source code is not public and none of it is used here.
 
 - **THE POOM firmware**, https://github.com/The-POOM/the_poom (MIT License, Copyright (c) 2026 THE POOM). The pin map, screen setup, saved Wi-Fi location and the Left + A + B exit watcher's memory area come from it.
 - **cJSON** by Dave Gamble and cJSON contributors, https://github.com/DaveGamble/cJSON (MIT License), included as main/cJSON.c and main/cJSON.h with its notice at the top of each file.
 - **Public Pool** by Benjamin Wilson, https://github.com/benjamin-wilson/public-pool. The tests check this app's block headers and shares against the rules in its source. None of its code is in the app.
-- **ESP-IDF** by Espressif, https://github.com/espressif/esp-idf (Apache License 2.0), the framework the app is built with.
+- **ESP-IDF** by Espressif, https://github.com/espressif/esp-idf (Apache License 2.0), the framework the app is built with. Its ESP32-C5 clock settings showed why the hashing circuit is slow to talk to on this chip, which led to the 1.0.2 speed-up.
 
 Neither the POOM app nor the browser preview contains miner code from NerdMiner, HAN, Jade or the other miner projects above: the hashing, pool and address code was written fresh. The NerdMiner notice is kept below as thanks for what we learned from it.
 
