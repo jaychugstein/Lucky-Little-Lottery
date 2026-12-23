@@ -19,7 +19,9 @@ void net_submit(const char *job_id, const char *en2hex, uint32_t ntime, uint32_t
 // returns guesses per second; sets miner_uses_hw()
 double miner_speed_test(int ms);
 bool miner_uses_hw(void);
-const char *miner_method(void);   // the way of hashing the speed test picked, for the log
+const char *miner_method(void);   // the way of hashing the speed test picked, for the log and the Speed page
+double miner_test_rate(void);     // what the speed test measured for it, guesses per second
+double miner_block_us(void);      // how long the circuit takes for one block, in microseconds
 void miner_start(void);
 
 extern volatile bool g_mine_on;      // app wants mining (stats screen and stop question)

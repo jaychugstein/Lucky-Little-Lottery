@@ -2,6 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #define PIN_SDA     0
 #define PIN_SCL     1
@@ -29,3 +30,7 @@ bool oled_fast(void);                           // screen bus still at 400 kHz
 void buzzer_tick(void);                        // call every frame to end beeps
 float chip_temp(void);                         // chip sensor, about 2 C accurate
 bool heat_alarm(void);                         // hardware alarm at 75 C fired since last call
+// SD card backup of the setup and records (1.0.3). Each one does nothing and fails quietly if there's no card.
+bool sd_backup_write(const void *d,size_t n);
+int  sd_backup_read(void *d,size_t max);        // bytes read, -1 if there's no card, no backup, or it doesn't check out
+void sd_backup_erase(void);

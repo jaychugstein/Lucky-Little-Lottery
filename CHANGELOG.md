@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3 (December 2026)
+
+- Faster hashing code. The software guesser is laid out by hand for the POOM's chip, with everything that's the same for every guess worked out ahead of time: about 57 steps a round, down from 94.
+- Two new ways of hashing. The speed test tries them all, fits the software guesser into the circuit's waits one step at a time, and keeps the fastest way that gives the right answers.
+- The screen is only redrawn when something on it changes. It looks exactly the same as before, but it's drawn about a tenth as often, so more of the chip goes to guessing.
+- A new Speed page, after Pool: the way of hashing that was picked, the startup speed, how long one hashing step takes, and how much of the chip the screen and lights use.
+- SD card backup: your setup and records are copied to jaychugstein/saves on the SD card. If the POOM's memory is wiped, the app picks up where you left off.
+- Settings show a line under each choice saying what it does. The Pool page's row is now called Name.
+- The small letters w and W and the % sign are easier to read.
+- If the hashing circuit ever stops answering, the app steps back to software at once, without waiting for the freeze check to restart the POOM.
+- The heat guard, freeze checks and power-dip protection are unchanged. No overclocking and no voltage changes.
+
 ## 1.0.2 (December 2026)
 
 - Faster: about 143 KH/s on a real POOM, up from 130.

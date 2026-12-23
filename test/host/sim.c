@@ -34,8 +34,13 @@ bool shared_wifi_get(char s[33],char p[65]){if(!saved_wifi)return false;strcpy(s
 void shared_wifi_set(const char*s,const char*p){saved_wifi=true;}
 void pool_start(int i,const char*c,const char*a){pstate=POOL_LIVE;}void pool_stop(void){pstate=POOL_OFF;}int pool_state(void){return pstate;}
 const char*sim_pool="NMMiner Solo";double sim_sdiff=0.001,sim_ndiff=134.68e12;const char*pool_name_now(void){return sim_pool;}double pool_share_diff(void){return sim_sdiff;}double pool_net_diff(void){return sim_ndiff;}uint32_t pool_accepted(void){return 0;}
-double miner_speed_test(int ms){g_rate=150000;return 150000;}bool miner_uses_hw(void){return true;}void miner_start(void){}
+double miner_speed_test(int ms){g_rate=150000;return 150000;}const char*sim_meth="tight2 3/2";double sim_tr=151234,sim_bu=1.62;double miner_test_rate(void){return sim_tr;}double miner_block_us(void){return sim_bu;}const char*miner_method(void){return sim_meth;}bool miner_uses_hw(void){return true;}void miner_start(void){}
 uint32_t net_work_gen(void){return 0;}bool net_get_work(work_t*w){return false;}void net_submit(const char*a,const char*b,uint32_t c,uint32_t d){}
+// a pretend SD card for the backup (1.0.3): sim_card 0 means no card in the POOM
+int sim_card=1;static unsigned char sd_file[4096];static int sd_n=-1;
+bool sd_backup_write(const void*d,size_t n){if(!sim_card)return false;memcpy(sd_file,d,n);sd_n=(int)n;return true;}
+int sd_backup_read(void*d,size_t m){if(!sim_card||sd_n<0||(size_t)sd_n>m)return -1;memcpy(d,sd_file,sd_n);return sd_n;}
+void sd_backup_erase(void){if(sim_card)sd_n=-1;}
 void app_main(void);
 static void png(const char *name){ if(name[0]=='.'){char p2[128];snprintf(p2,sizeof p2,"shots/%s.pgm",name);FILE*f=fopen(p2,"wb");fprintf(f,"P5 128 64 255\n");for(int y=0;y<64;y++)for(int x=0;x<128;x++)fputc(fb[(y>>3)*128+x]>>(y&7)&1?255:0,f);fclose(f);return;} // 128x64 PGM, white on black like the screen
     char p[128];snprintf(p,sizeof p,"shots/%s.pgm",name);FILE*f=fopen(p,"wb");fprintf(f,"P5 128 64 255\n");
@@ -161,7 +166,7 @@ int main(int argc,char**argv){
     for(int i=20;i<38;i++)kgo(strchr(CH32,a[i])-CH32,11);shot("review");
     tap(K_A);shot("pool");
     tap(K_A);step(150);shot("tune");step(600);shot("stats");
-    tap(K_R);shot("odds");tap(K_R);shot("poolpage");tap(K_R);
+    tap(K_R);shot("odds");tap(K_R);shot("poolpage");tap(K_R);shot("speedpage");tap(K_R);
     tap(K_A);shot("menu");
     for(int i=0;i<7;i++)tap(K_D);tap(K_A);shot("erase");tap(K_B);tap(K_B);
     tap(K_B);shot("stop");

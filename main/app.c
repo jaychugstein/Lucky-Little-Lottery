@@ -29,18 +29,31 @@ typedef struct {
 #define MAGIC 0x4c4f5432
 static save_t SV={.magic=MAGIC,.lights=0,.bright=1,.snd=1,.dim=1};
 static void full_addr(char *out);
-static bool load(void){nvs_handle_t h;if(nvs_open("playlotto",NVS_READONLY,&h)!=ESP_OK)return false;size_t n=sizeof SV;save_t t;
-    bool ok=nvs_get_blob(h,"setup",&t,&n)==ESP_OK&&n==sizeof t&&t.magic==MAGIC;nvs_close(h);if(!ok)return false;
-    t.addr[63]=0;t.custom[47]=0;if(t.kind>2)t.kind=0;if(t.lights>2)t.lights=0;if(t.bright>2)t.bright=1;t.snd=!!t.snd;t.dim=!!t.dim;
-    if(t.pool>NPOOLS)t.pool=0;if(t.pool==NPOOLS&&!t.custom[0])t.pool=0;if(!(t.life_best>=0&&t.life_best<1e30))t.life_best=0;if(!(t.ndiff>=0&&t.ndiff<1e30))t.ndiff=0;if(!(t.speed>=0&&t.speed<1e9))t.speed=0;
-    SV=t;char a[80];full_addr(a);bool good=SV.addr[0]&&(SV.kind==1?addr_ok_base58(a):addr_ok_bech32(a));
-    if(!good){memset(&SV,0,sizeof SV);SV.magic=MAGIC;SV.bright=1;SV.snd=1;SV.dim=1;}   // something's wrong with it: start setup fresh
-    return good;}   // only a good address skips setup
+// a saved setup is only used if it checks out: settings in range and an address that passes its own check
+static bool fix_setup(save_t *t){
+    t->addr[63]=0;t->custom[47]=0;if(t->kind>2)t->kind=0;if(t->lights>2)t->lights=0;if(t->bright>2)t->bright=1;t->snd=!!t->snd;t->dim=!!t->dim;
+    if(t->pool>NPOOLS)t->pool=0;if(t->pool==NPOOLS&&!t->custom[0])t->pool=0;if(!(t->life_best>=0&&t->life_best<1e30))t->life_best=0;if(!(t->ndiff>=0&&t->ndiff<1e30))t->ndiff=0;if(!(t->speed>=0&&t->speed<1e9))t->speed=0;
+    char a[80];snprintf(a,sizeof a,"%s%s",t->kind==0?"bc1q":t->kind==2?"bc1p":"",t->addr);
+    return t->addr[0]&&(t->kind==1?addr_ok_base58(a):addr_ok_bech32(a));}
+// 1.0.3: the setup and records live in the POOM's own memory, with a copy on the SD card (jaychugstein/saves).
+// If the POOM's memory has none (after a fresh install, say), the copy on the card brings them back.
+// If both are there, the POOM's memory wins, but the records never go backwards: the higher of each is kept.
+static bool load(void){
+    save_t n,b;bool hn=false,hb=false;nvs_handle_t h;
+    if(nvs_open("playlotto",NVS_READONLY,&h)==ESP_OK){size_t sz=sizeof n;hn=nvs_get_blob(h,"setup",&n,&sz)==ESP_OK&&sz==sizeof n&&n.magic==MAGIC;nvs_close(h);}
+    if(hn)hn=fix_setup(&n);
+    hb=sd_backup_read(&b,sizeof b)==(int)sizeof b&&b.magic==MAGIC&&fix_setup(&b);
+    if(!hn&&!hb){memset(&SV,0,sizeof SV);SV.magic=MAGIC;SV.bright=1;SV.snd=1;SV.dim=1;return false;}   // nothing good: setup from the start
+    if(hn){SV=n;if(hb){if(b.life_best>SV.life_best)SV.life_best=b.life_best;if(b.life_shares>SV.life_shares)SV.life_shares=b.life_shares;if(b.guesses>SV.guesses)SV.guesses=b.guesses;}}
+    else SV=b;
+    return true;}   // only a good address skips setup
 static bool ed_addr,ed_pool;static uint8_t bk_kind;static char bk_addr[64],bk_custom[48];   // the working address/pool while a new one is typed
 static void save(void){nvs_handle_t h;SV.life_best=g_life_best;SV.guesses=g_guesses;save_t w=SV;
     if(ed_addr){w.kind=bk_kind;strcpy(w.addr,bk_addr);}if(ed_pool)strcpy(w.custom,bk_custom);   // never store a half-typed one
-    if(nvs_open("playlotto",NVS_READWRITE,&h)!=ESP_OK)return;nvs_set_blob(h,"setup",&w,sizeof w);nvs_commit(h);nvs_close(h);}
-static void erase_setup(void){nvs_handle_t h;if(nvs_open("playlotto",NVS_READWRITE,&h)==ESP_OK){nvs_erase_key(h,"setup");nvs_commit(h);nvs_close(h);}}
+    if(nvs_open("playlotto",NVS_READWRITE,&h)==ESP_OK){nvs_set_blob(h,"setup",&w,sizeof w);nvs_commit(h);nvs_close(h);}
+    if(w.addr[0])sd_backup_write(&w,sizeof w);}   // and the copy on the SD card (nothing happens if there's no card)
+static void erase_setup(void){nvs_handle_t h;if(nvs_open("playlotto",NVS_READWRITE,&h)==ESP_OK){nvs_erase_key(h,"setup");nvs_commit(h);nvs_close(h);}
+    sd_backup_erase();}   // Start over erases the SD card copy too, so it can't come back
 
 // ---------------------------------------------------------------- state
 enum {S_TITLE,S_NEED,S_NOWIFI,S_WIFI,S_KEYS,S_KIND,S_REVIEW,S_POOL,S_MENU,S_ERASE,S_STOP,S_MINE};
@@ -97,6 +110,8 @@ static void list(int y0,int n,bool vals){
     if(len>n){int h=n*13,t=(int)lround((double)h*n/len);if(t<4)t=4;box(124,y0-1+(int)lround((double)(h-t)*o/(len-n)),2,t,1);}
 }
 static const char *MENU_N[8]={"Lights","Brightness","Sound","Screen","Pool","Address","Wi-Fi","Start over"};
+// 1.0.3: a line under the list says what the picked setting does
+static const char *MENU_H[8]={"Party only: for shares and bests","How bright the lights are","Beeps for shares and new bests","Sleeps: dims at 1 min, off at 10","Where your guesses are sent","Where a prize would be paid","Pick another network","Erase it all and set up again"};
 static char menu_v[8][24];
 static void build_menu(void){
     static const char *L[3]={"On","Party only","Off"},*B[3]={"Low","Medium","High"};
@@ -237,8 +252,9 @@ static void title_sound(int t){int f=SV.snd&&scr==S_TITLE&&t<=TITLE_END?title_sn
 
 // ---------------------------------------------------------------- input
 static bool combo_held;   // Left or B already down when A went down: probably the Left + A + B exit
+static bool redraw;   // a button was pressed: draw at once, even on the screens that only redraw a few times a second
 static void press(int k){   // k: 'u','d','l','r','a' (select),'b' (back)
-    idle=0;if(rest){if(rest==2)oled_power(true);rest=0;oled_contrast(0xFF);return;}   // the first press only wakes the screen
+    redraw=true;idle=0;if(rest){if(rest==2)oled_power(true);rest=0;oled_contrast(0xFF);return;}   // the first press only wakes the screen
     int mv=k=='u'?-1:k=='d'?1:0;
     if(is_list()){set_list();int n=list_n;if(mv){sel=(sel+mv+n)%n;click();}else if(k=='a')choose();
         else if(k=='b'){
@@ -277,7 +293,7 @@ static void press(int k){   // k: 'u','d','l','r','a' (select),'b' (back)
         break;}
     case S_MINE:if(tune)break;if(won){won=0;break;}
         if(k=='a'){go(S_MENU,0);break;}if(k=='b'){click();go(S_STOP,0);break;}
-        if(k=='l'||k=='r'){page=(page+(k=='r'?1:2))%3;click();}break;
+        if(k=='l'||k=='r'){page=(page+(k=='r'?1:3))%4;click();}break;
     case S_ERASE:if(k=='a'&&!combo_held){erase_setup();memset(&SV,0,sizeof SV);SV.magic=MAGIC;SV.bright=1;SV.snd=1;SV.dim=1;g_life_best=0;g_best=0;g_shares=0;
             pool_stop();g_mine_on=false;from_menu=false;go(S_TITLE,0);}else if(k=='b')go(S_MENU,7);break;
     }
@@ -288,7 +304,7 @@ static const char *TUNE[6]={"Bluetooth off","Thread and Zigbee off","Chip held a
 static const int TT[6]={55,50,60,55,120,85};
 static int tend(int i){int s=0;for(int k=0;k<=i;k++)s+=TT[k];return s;}
 static int tune_step(void){int i=0;while(i<6&&tune>tend(i))i++;return i;}
-static void speed_task(void *a){double r=miner_speed_test(1800);SV.speed=r;speed_done=true;vTaskDelete(NULL);}
+static void speed_task(void *a){double r=miner_speed_test(3500);SV.speed=r;speed_done=true;vTaskDelete(NULL);}
 static void step_tune(void){
     int before=tune_step();
     if(before==4&&tune==tend(3)+1)xTaskCreate(speed_task,"speed",6144,NULL,2,NULL);
@@ -335,7 +351,7 @@ static void lights(void){
 }
 
 // ---------------------------------------------------------------- drawing
-static void dots(int n){for(int i=0;i<3;i++){if(i==n)box(108+i*6,7,4,3,1);else box(109+i*6,8,2,1,1);}}
+static void dots(int n){for(int i=0;i<4;i++){if(i==n)box(102+i*6,7,4,3,1);else box(103+i*6,8,2,1,1);}}
 static void rows(const char *a[],const char *b[],int n){int g2=n>3?11:15;for(int i=0;i<n;i++){int y=16+i*g2;S(a[i],4,y+3,1);Jr(b[i],123,y,1,1);if(i<n-1&&n<4)box(4,y+g2-2,120,1,1);}}
 static void draw_stats(void){
     bool conn=pool_state()!=POOL_LIVE,live=!conn&&hot!=2;char v[24],tail[24],tt[12],a[80];
@@ -357,8 +373,37 @@ static void draw_odds(void){double need=ndiff()*4294967296.0,R=rate_now();char d
     short_num(ndiff(),d);short_num(need/(R*86400),t);snprintf(o,sizeof o,"1 in %s",t);years(need/R/31557600,w);
     title("Odds",NULL);dots(1);const char *A[3]={"Network difficulty","Odds today","Average wait"},*B[3]={d,o,w};rows(A,B,3);}
 static void draw_pool(void){char sd[16],ag[16],rs[16];diffstr(pool_share_diff(),sd);ago(ag);snprintf(rs,sizeof rs,"%d dBm",wifi_rssi()<-99?-99:wifi_rssi());
-    title("Pool",NULL);dots(2);Sr(rs,101,5,1);sig(101-Sw(rs)-15,4,bars(wifi_rssi()),1);
-    const char *A[3]={"Pool","Share difficulty","Last share"},*B[3]={fit(pool_name_now(),123-(4+Sw("Pool")+6),true),sd,ag};rows(A,B,3);}
+    title("Pool",NULL);dots(2);Sr(rs,95,5,1);sig(95-Sw(rs)-15,4,bars(wifi_rssi()),1);
+    const char *A[3]={"Name","Share difficulty","Last share"},*B[3]={fit(pool_name_now(),123-(4+Sw("Name")+6),true),sd,ag};rows(A,B,3);}
+// 1.0.3 speed test: what the speed test picked, and how much of the chip the screen and lights use
+static float ui_share=-1;   // share of the chip's time the app's main loop and the screen task used over the last 5 seconds
+static void cpu_share(void){
+    static TaskStatus_t ts[24];static uint32_t p_tot,p_ui;
+    uint32_t tot=0;UBaseType_t n=uxTaskGetSystemState(ts,24,&tot);uint32_t ui=0;
+    for(UBaseType_t i=0;i<n;i++)if(!strcmp(ts[i].pcTaskName,"main")||!strcmp(ts[i].pcTaskName,"disp"))ui+=ts[i].ulRunTimeCounter;
+    if(p_tot&&tot!=p_tot)ui_share=(float)(uint32_t)(ui-p_ui)/(float)(uint32_t)(tot-p_tot);
+    p_tot=tot;p_ui=ui;}
+static void draw_speed(void){char a[24],b[16],c[16],d[16];
+    snprintf(a,sizeof a,"%s",miner_method());
+    if(miner_test_rate()>0)snprintf(b,sizeof b,"%.0f KH/s",miner_test_rate()/1e3);else strcpy(b,"--");
+    if(miner_block_us()>0)snprintf(c,sizeof c,"%.2f us",miner_block_us());else strcpy(c,"--");
+    if(ui_share<0)strcpy(d,"--");else snprintf(d,sizeof d,"%.1f%%",ui_share*100);
+    title("Speed",NULL);dots(3);const char *A[4]={"Way picked","Startup test","One SHA block","Screen, lights"},*B[4]={a,b,c,d};
+    for(int i=0;i<4;i++){int y=19+i*11;S(A[i],4,y,1);Sr(B[i],123,y,1);if(i<3)box(4,y+8,120,1,1);}}
+// what the mining screens show, boiled down to one number: when it changes, the screen needs drawing
+static uint32_t view_key(void){
+    uint32_t k=2166136261u;
+    #define MIX(v) do{uint64_t x_=(uint64_t)(v);k=(k^(uint32_t)x_)*16777619u;k=(k^(uint32_t)(x_>>32))*16777619u;}while(0)
+    #define MIXD(d) do{double d_=(d);uint64_t b_;memcpy(&b_,&d_,8);MIX(b_);}while(0)
+    int64_t now=esp_timer_get_time();
+    MIX(scr);MIX(page);MIX(pool_state());MIX(wifi_up());MIX(hot);MIX(isnan(temp)?999:lroundf(temp));MIX(wifi_rssi());
+    MIX(llround(g_rate/1e3));MIX(llround(rate_now()/1e3));MIXD(g_life_best);MIX(SV.life_shares);MIXD(ndiff());MIXD(pool_share_diff());
+    MIX(up0?(now-up0)/1000000:-1);MIX(last_share_us>=0?(now-last_share_us)/1000000:-1);   // the uptime and "last share" clocks, to the second
+    MIX(tick%60<40);MIX(tick-bestT<120&&tick-bestT>=0);MIX(tick-shareT<30&&tick-shareT>=0);   // the live dot's blink and the boxes that flash
+    MIXD(ui_share);MIXD(miner_test_rate());MIXD(miner_block_us());MIX((uintptr_t)pool_name_now());
+    #undef MIXD
+    #undef MIX
+    return k;}
 static void draw_win(void){card(2,2,124,60,1,1);Jm("BLOCK",8,0,2);Jm("FOUND",30,0,1);Sm("You win 3.125 BTC",48,0);}
 static void key_draw(char q,int x,int y,int w,int h,bool on,int bigk){int c=on?0:1;if(on)sel1(x,y,w,h);int cx=x+(w>>1),cy=y+(h>>1);
     if(q=='\n'){line(cx-3,cy,cx-1,cy+2,c);line(cx-1,cy+2,cx+3,cy-2,c);}
@@ -383,7 +428,7 @@ static void draw(void){
         if(sel<NPOOLS){static const char *ABOUT[NPOOLS]={"Free, made for tiny miners like this","NMMiner's server in Australia","Community run, 0% fee","Jay's pick: 0% fee, live leaderboards"};
             strcpy(h,ABOUT[sel]);(void)e;}   // one line about each pool (no share times)
         else strcpy(h,"Any pool, as name:port");Sm(h,55,1);break;}
-    case S_MENU:set_list();title("Settings",NULL);list(16,3,true);break;
+    case S_MENU:set_list();title("Settings",NULL);list(16,3,true);Sm(MENU_H[sel<8?sel:0],55,1);break;
     case S_ERASE:title("Start over?",NULL);Sm("This erases your address, pool,",24,1);Sm("best guess and shares.",32,1);Sm("A erase   B keep",52,1);break;
     case S_KEYS:{int cols,ch,big;const char *chars=kchars(&cols,&ch,&big);char label[48],val[80];int n=strlen(chars);
         if(kb.k==KB_PW){snprintf(label,sizeof label,"Password for %.18s",wifi);int l=strlen(pw);memset(val,'*',l);val[l]=0;}
@@ -415,7 +460,7 @@ static void draw(void){
                 if(i==4){float p=(tune-tend(3))/(float)TT[4];if(p>1)p=1;box(84,y+1,28,3,1);box(85,y+2,26,1,0);box(85,y+2,(int)(26*p),1,1);}}}
             break;}
         if(won){draw_win();break;}
-        if(page==0)draw_stats();else if(page==1)draw_odds();else draw_pool();break;
+        if(page==0)draw_stats();else if(page==1)draw_odds();else if(page==2)draw_pool();else draw_speed();break;
     }
 }
 
@@ -428,13 +473,14 @@ static void show_now(void){present();vTaskDelay(pdMS_TO_TICKS(120));}
 // ---------------------------------------------------------------- background Wi-Fi keeper: rejoins the POOM's saved network if it drops
 static void wifi_keeper(void *a){for(;;){vTaskDelay(pdMS_TO_TICKS(1000));if((scr==S_MINE||scr==S_STOP||scr==S_MENU)&&SV.addr[0]&&!wifi_up()){char s[33],p[65];if(shared_wifi_get(s,p)){strcpy(wifi,s);if(!wifi_join(s,p,15000))vTaskDelay(pdMS_TO_TICKS(15000));}}}}
 
-static uint8_t prev;static int hT,chord;static int64_t last_heat,last_save;static bool dirty;
+static uint8_t prev;static int hT,chord;static int64_t last_heat,last_save,last_share_calc;static bool dirty;
 void app_setup(void){
     esp_err_t e=nvs_flash_init();if(e==ESP_ERR_NVS_NO_FREE_PAGES||e==ESP_ERR_NVS_NEW_VERSION_FOUND){nvs_flash_erase();nvs_flash_init();}
     hw_init();
     s_fmx=xSemaphoreCreateMutex();xTaskCreate(disp_task,"disp",3072,NULL,3,&s_disp);
     net_init();miner_start();
     bool have=load();g_life_best=SV.life_best;g_guesses=SV.guesses;
+    if(have)save();   // puts the setup back in the POOM's memory if it came from the card, and makes sure the card has a copy
     char s[33],p[65];if(shared_wifi_get(s,p))strcpy(wifi,s);
     if(have)titleNext=true;   // set up already: the title rolls straight on into the tune-up and stats; the Wi-Fi keeper joins meanwhile
     xTaskCreate(wifi_keeper,"wifikeep",4096,NULL,2,NULL);
@@ -463,14 +509,23 @@ void app_frame(void){
         if(pool_net_diff()>0)SV.ndiff=pool_net_diff();
         int64_t now=esp_timer_get_time();
         if(now-last_heat>1000000){last_heat=now;heat_check();}
+        if(now-last_share_calc>5000000){last_share_calc=now;cpu_share();}
         if(dirty&&now-last_save>600000000LL){save();last_save=now;dirty=false;}   // every 10 minutes at most, so storage doesn't wear
         if(bell_t>0&&--bell_t==0&&SV.snd)tone(1568,260);
         buzzer_tick();
         // the screen is an OLED: a picture left on it for days can burn in. Dim after a minute, off after ten; the lights keep breathing
         if(SV.dim&&scr==S_MINE&&!won){++idle;if(rest==0&&idle>FPS*60){rest=1;oled_contrast(0x01);}else if(rest==1&&idle>FPS*600){rest=2;oled_power(false);}}
         if(won&&rest){if(rest==2)oled_power(true);rest=0;oled_contrast(0xFF);idle=0;}   // a block wakes it
+        // 1.0.3: the mining screens are only drawn when something on them has changed. They're checked 15 times a second,
+        // at the same moments 1.0.2 drew them, so every change shows exactly when it did before; when nothing has
+        // changed (most of the time) nothing is drawn. The lights run as in 1.0.2, 30 times a second, but colours that
+        // haven't changed aren't sent again.
+        bool calm=(scr==S_MINE&&!tune&&!won)||scr==S_STOP;
         if(tick%2==0){lights();leds_show(LED);}
-        if(rest!=2&&tick%((scr==S_TITLE&&oled_fast())?2:4)==0){draw();present();}   // nothing to draw while the screen is off   // the title at 30 a second when the screen bus allows
+        static uint32_t last_key;static int64_t last_draw;
+        if(rest!=2&&(redraw||tick%((scr==S_TITLE&&oled_fast())?2:4)==0)){   // nothing to draw while the screen is off; the title at 30 a second when the screen bus allows
+            uint32_t k=calm?view_key():0;
+            if(redraw||!calm||k!=last_key||now-last_draw>=1000000){redraw=false;last_key=k;last_draw=now;draw();present();}}
     }
 }
 void app_main(void){app_setup();TickType_t wake=xTaskGetTickCount();for(;;){app_frame();vTaskDelayUntil(&wake,pdMS_TO_TICKS(16));}}

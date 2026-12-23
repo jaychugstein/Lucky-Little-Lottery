@@ -26,3 +26,7 @@ CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 
 # built for speed: the hashing loop runs faster
 CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# 1.0.3 speed test: lets the app see how much of the chip the screen and lights use (shown on the Speed page)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y

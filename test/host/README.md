@@ -12,3 +12,10 @@ head -n $(grep -n "^void app_main(void);" sim.c | cut -d: -f1) sim.c > simstubs.
 gcc -O1 -w -DGFX_LOG -I. -I../../main -o stress stress.c ../../main/gfx.c ../../main/mine.c -lm
 ./stress     # every screen with huge and tiny numbers: nothing may touch a box edge, the screen edge or other text
 ```
+
+```
+gcc -O1 -w -I. -I../../main -o backup backup.c ../../main/gfx.c ../../main/mine.c -lm
+./backup     # the SD card backup: saving, restoring, a missing or damaged card
+gcc -O1 -w -I. -I../../main -o viewtest viewtest.c ../../main/gfx.c ../../main/mine.c -lm
+./viewtest   # 10 minutes of mining: the screen must look the same as 1.0.2 at every moment
+```

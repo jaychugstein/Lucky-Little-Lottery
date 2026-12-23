@@ -16,7 +16,7 @@ Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/T
   <img src="pictures/title.gif" alt="The title: letters drop onto a scratch ticket, the silver panel is scratched off, and the POOM's lights follow along">
 </p>
 
-**Version 1.0.2** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
+**Version 1.0.3** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
 
 ## What you see
 
@@ -24,13 +24,14 @@ Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/T
   <img src="pictures/screens.png" alt="The Stats, Odds and Pool screens">
 </p>
 
-Press **Left** and **Right** to flip between three screens.
+Press **Left** and **Right** to flip between four screens.
 
 - **Stats:** how fast it's guessing, in KH/s (thousands of guesses a second), and whether it's mining. Below that are your **best** guess so far, how many **shares** the pool has accepted, and how long it's been running. Your best is shown as odds: "1 in 335M" means that guess was as lucky as one in 335 million.
 - **Odds:** how hard Bitcoin is right now, your odds of winning today, and how long you'd wait on average. It's usually billions of years. That's the joke, and also the point.
 - **Pool:** which pool you're on, how hard a share is there, when you last got one, and your Wi-Fi signal.
+- **Speed:** which way of hashing the speed test picked, how fast it was at startup, how long one hashing step takes, and how much of the chip the screen and lights use.
 
-The numbers are live. Difficulty comes from the pool, and your speed is measured as it runs.
+The numbers are live. Difficulty comes from the pool, and your speed is measured as it runs. The screen is only redrawn when something on it changes, so it looks just as smooth while more of the chip goes to guessing.
 
 ### The lights
 
@@ -40,7 +41,7 @@ The numbers are live. Difficulty comes from the pool, and your speed is measured
 - **Too hot:** they pulse red while it cools down.
 - **A block:** they flash gold, and the screen says BLOCK FOUND. Good luck.
 
-You can set them to on, party only or off, with three brightness levels, in **Settings**.
+You can set them to on, party only or off, with three brightness levels, in **Settings**. Each setting has a line under it saying what it does.
 
 ### Easy on the screen
 
@@ -93,7 +94,7 @@ You type everything on the POOM itself. It asks once, then remembers:
 
 **Typos are caught.** Every Bitcoin address carries its own checksum, so a mistyped one can't slip through. If a letter is off, the app works out which one and tells you: *"Typo in address. Letter 17 looks wrong."* It catches two swapped letters as well. Press **A** and it takes you straight to that letter to fix it.
 
-After that, it opens straight to your stats. Each time, it plays the title (the scratch ticket reveals **GOOD LUCK!**), tunes itself up for about eight seconds and starts guessing.
+After that, it opens straight to your stats. Each time, it plays the title (the scratch ticket reveals **GOOD LUCK!**), tunes itself up for about ten seconds and starts guessing.
 
 ### Buttons
 
@@ -101,11 +102,15 @@ After that, it opens straight to your stats. Each time, it plays the title (the 
 | --- | --- |
 | A | Select |
 | B | Back. On the stats screen it asks "Stop mining?" |
-| Left and Right | Flip between Stats, Odds and Pool |
+| Left and Right | Flip between Stats, Odds, Pool and Speed |
 | A on the stats screen | Settings: lights, brightness, sound, screen (sleeps or always on), pool, address, Wi-Fi, start over |
 | Hold Left + A + B for 2 seconds | Back to the POOM's menu, from anywhere |
 
 On the Wi-Fi password keyboard, the Shift key switches between lower case, upper case and symbols.
+
+### SD card backup
+
+If there's an SD card in your POOM, the app keeps a copy of your setup and records on it, in the **jaychugstein/saves** folder. If the POOM's own memory is ever wiped, the app picks up where you left off. It never formats the card or touches anything else on it. **Start over** erases the copy too.
 
 ## The pools
 
@@ -143,22 +148,23 @@ Choose **Type my own** and enter any pool as `name:port`. If your pool stops ans
 
 ## Speed and safety
 
-On a real POOM it guesses at about **143 KH/s**, up from 130 in version 1.0.1. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
+Version 1.0.2 guesses at about **143 KH/s** on a real POOM, up from 130 in version 1.0.1. Version 1.0.3 adds faster hashing code and gives the screen and lights less of the chip. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
 
 How it gets there:
 
 - It uses the chip's built-in SHA-256 hashing circuit, writes only the parts of each guess that change, and only reads a whole answer when it could be a share.
 - On the POOM's chip, the circuit sits on a slow 40 MHz connection, so most of the time goes to talking to it. Since 1.0.2, while the circuit works on one guess, the app already writes in the next one. And instead of just waiting for the circuit, the chip makes extra guesses of its own in plain software.
+- Since 1.0.3, the software guesser's code is laid out by hand for this chip, with everything that's the same for every guess worked out ahead of time, and the speed test fits its work into the circuit's waits one step at a time.
 - Each time it opens, a speed test tries every way of hashing, checks each one against plain software, and keeps the fastest one that gives the right answers. If none of the new ways is faster, it uses 1.0.1's way.
 - Every guess that could be a share or a new best is worked out again in plain software before it counts, and two guesses in every batch are spot-checked. If the circuit ever disagrees, or stays busy, the app steps back to a plainer way, so a guess is never wrong, only slower.
-- The guessing loop runs from the chip's fastest internal memory, and pauses for Wi-Fi and the screen only about eight times a second.
+- The guessing loop runs from the chip's fastest internal memory, and pauses for Wi-Fi and the screen only about twice a second. The screen is redrawn only when something on it changes.
 - It never starts Bluetooth, Thread, Zigbee or any part it doesn't need, and runs the chip at its full rated 240 MHz with power saving off.
 
 What keeps your POOM safe:
 
-- **No overclocking and no voltage changes.** Nothing is pushed past what the chip is rated for. The 1.0.2 speed-up only changes the order of the same steps.
+- **No overclocking and no voltage changes.** Nothing is pushed past what the chip is rated for. The 1.0.2 and 1.0.3 speed-ups only change the order and layout of the same steps.
 - **Heat guard.** Full speed up to 65 °C, then a little less work for every degree. It stops at 75 °C and starts again below 55 °C. The chip's own hardware alarm at 75 °C backs it up, and if the temperature sensor ever can't be read, it stops mining to be safe.
-- Freeze checks and power-dip protection stay on.
+- Freeze checks and power-dip protection stay on. Since 1.0.3, if the hashing circuit ever stops answering, the app steps back to software at once, without waiting for the freeze check to restart the POOM.
 - The lights are capped at a quarter of full power.
 - Stats are saved every 10 minutes and when you leave, so the memory chip doesn't wear out.
 - **No burn-in.** The screen dims after a minute and switches off after ten, so nothing gets burned into it.
@@ -206,13 +212,15 @@ The app is `build/lucky_little_lottery.bin`. It runs from the POOM's game slot.
 | --- | --- |
 | `main/app.c` | Every screen, the buttons, the title, the lights, the heat guard and saving |
 | `main/miner.c` | The hashing loop, the hardware circuit and the speed test |
+| `main/swfast.h` | The software guesser, made by `test/gen/gen_swfast.py` |
 | `main/mine.c` | SHA-256, block headers, difficulty and address checks |
 | `main/net.c` | Wi-Fi and the pool connection (Stratum) |
-| `main/hw.c` | The POOM's screen, buttons, lights, buzzer and temperature sensor |
+| `main/hw.c` | The POOM's screen, buttons, lights, buzzer, temperature sensor and SD card backup |
 | `main/gfx.c` | Drawing and lettering |
 | `test/t_core.c` | Checks hashing and addresses on a computer |
 | `test/pool_ref.js` | Checks block headers against Public Pool's rules |
-| `test/host/` | Runs the whole app on a computer: every screen, setup, and a check that no number ever grows out of its box |
+| `test/host/` | Runs the whole app on a computer: every screen, setup, the SD card backup, a check that the screen looks the same as 1.0.2, and a check that no number ever grows out of its box |
+| `test/turbo/` | Checks every way of hashing, and the software guesser, against plain SHA-256 |
 
 ## Licence
 

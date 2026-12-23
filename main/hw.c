@@ -8,6 +8,13 @@
 #include "driver/ledc.h"
 #include "driver/temperature_sensor.h"
 #include "esp_timer.h"
+#include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "esp_vfs_fat.h"
+#include "sdmmc_cmd.h"
+#include "driver/sdspi_host.h"
+#include "driver/spi_common.h"
 #include "heap_memory_layout.h"
 
 // The POOM's Left + A + B exit watcher lives at the top of LP RAM while a game slot app runs.
@@ -67,6 +74,9 @@ void leds_show(const uint8_t rgb[NUM_LEDS][3]){
         uint8_t o[3];for(int c=0;c<3;c++){int v=rgb[i][c]+acc[i][c];o[c]=v>>2;acc[i][c]=v&3;}   // the quarter left over carries to the next update, so dim fades are smooth
         buf[i*3]=o[1];buf[i*3+1]=o[0];buf[i*3+2]=o[2];
     }
+    static uint8_t sent[NUM_LEDS*3];static bool have;
+    if(have&&!memcmp(sent,buf,sizeof buf))return;   // the same colours as last time: nothing to send
+    memcpy(sent,buf,sizeof buf);have=true;
     rmt_transmit_config_t t={.loop_count=0};rmt_transmit(s_rmt,s_enc,buf,sizeof buf,&t);
 }
 
@@ -109,3 +119,45 @@ void hw_init(void){
     for(int i=0;i<6;i++){g.pin_bit_mask=1ULL<<BTN_PINS[i];gpio_config(&g);}
     oled_init();leds_init();buzzer_init();temp_init();
 }
+
+// ---------------- SD card backup (1.0.3): a copy of the setup and records, in the same folder as the Arduboy games' saves
+// Pins from the POOM's bsp_pong.h (ESP32-C5). Nothing here runs while hashing: only when the app saves.
+#define SD_MISO 8
+#define SD_MOSI 4
+#define SD_CLK  6
+#define SD_CS   5
+#define SD_ROOT "/sdcard"
+#define SD_DIR  SD_ROOT "/jaychugstein/saves"
+#define SD_FILE SD_DIR "/LuckyLittleLottery.sav"
+static bool s_sd_ok;static int64_t s_sd_try=-1;static sdmmc_card_t *s_card;
+static bool sd_up(void){
+    if(s_sd_ok)return true;
+    if(s_sd_try>=0)return false;   // the card is looked for once, when the app opens: no waiting on a missing card while mining
+    s_sd_try=esp_timer_get_time();
+    sdmmc_host_t host=SDSPI_HOST_DEFAULT();
+    spi_bus_config_t bus={.mosi_io_num=SD_MOSI,.miso_io_num=SD_MISO,.sclk_io_num=SD_CLK,.quadwp_io_num=-1,.quadhd_io_num=-1,.max_transfer_sz=4000};
+    esp_err_t e=spi_bus_initialize(host.slot,&bus,SPI_DMA_CH_AUTO);if(e!=ESP_OK&&e!=ESP_ERR_INVALID_STATE)return false;
+    sdspi_device_config_t slot=SDSPI_DEVICE_CONFIG_DEFAULT();slot.gpio_cs=SD_CS;slot.host_id=host.slot;
+    esp_vfs_fat_sdmmc_mount_config_t mc={.format_if_mount_failed=false,.max_files=2,.allocation_unit_size=16*1024};   // never formats a card
+    if(esp_vfs_fat_sdspi_mount(SD_ROOT,&host,&slot,&mc,&s_card)!=ESP_OK){spi_bus_free(host.slot);return false;}
+    mkdir(SD_ROOT "/jaychugstein",0777);mkdir(SD_DIR,0777);
+    s_sd_ok=true;return true;
+}
+static uint32_t crc32b(const uint8_t *p,size_t n){uint32_t c=0xffffffff;for(size_t i=0;i<n;i++){c^=p[i];for(int k=0;k<8;k++)c=c&1?(c>>1)^0xedb88320:c>>1;}return ~c;}
+#define BK_MAGIC 0x4c4c4c42   // "BLLL"
+bool sd_backup_write(const void *d,size_t n){
+    if(!sd_up())return false;
+    uint32_t head[2]={BK_MAGIC,(uint32_t)n},crc=crc32b(d,n);
+    FILE *f=fopen(SD_FILE ".new","wb");if(!f){s_sd_ok=false;return false;}   // a card pulled out: mount again next time
+    bool ok=fwrite(head,1,8,f)==8&&fwrite(d,1,n,f)==n&&fwrite(&crc,1,4,f)==4;ok=(fflush(f)==0)&&ok;fsync(fileno(f));fclose(f);
+    if(!ok){remove(SD_FILE ".new");return false;}
+    remove(SD_FILE);return rename(SD_FILE ".new",SD_FILE)==0;
+}
+int sd_backup_read(void *d,size_t max){
+    if(!sd_up())return -1;
+    FILE *f=fopen(SD_FILE,"rb");if(!f)f=fopen(SD_FILE ".new","rb");if(!f)return -1;   // .new: switched off between the two steps of a save
+    uint32_t head[2],crc=0;int r=-1;
+    if(fread(head,1,8,f)==8&&head[0]==BK_MAGIC&&head[1]<=max&&fread(d,1,head[1],f)==head[1]&&fread(&crc,1,4,f)==4&&crc==crc32b(d,head[1]))r=(int)head[1];
+    fclose(f);return r;
+}
+void sd_backup_erase(void){if(sd_up()){remove(SD_FILE);remove(SD_FILE ".new");}}

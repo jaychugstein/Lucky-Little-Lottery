@@ -29,4 +29,5 @@ static inline int64_t esp_timer_get_time(void){struct timespec t;clock_gettime(C
 static inline void esp_task_wdt_reset(void){}
 static inline void esp_task_wdt_add(void*p){(void)p;}
 static inline void vTaskDelay(int t){(void)t;}
+static inline void taskYIELD(void){}
 static inline void xTaskCreate(void(*f)(void*),const char*n,int s,void*a,int p,void*h){(void)f;(void)n;(void)s;(void)a;(void)p;(void)h;}
