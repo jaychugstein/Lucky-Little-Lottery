@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+- The pool list marks FindMyBlock as Jay's pick, with one line about each pool.
+- Once you're set up, the title's scratch ticket reveals GOOD LUCK! instead of PRESS A TO PLAY, since it starts mining by itself.
+- The SD card helper on the install page no longer flashes the Arduboy logo.
+
 ## 1.0 (December 2026)
 
 The first release.

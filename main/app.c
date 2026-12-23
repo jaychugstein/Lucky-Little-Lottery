@@ -218,8 +218,8 @@ static void draw_title(int t){title_layout();
     if(t>=168){double q=(t-168)/16.0;if(q>1)q=1;int open=R(T_PW*(1-(1-q)*(1-q)));if(open>T_PW)open=T_PW;int ox=T_PX+((T_PW-open)>>1),sx=scratch_x(t);
         for(int y=0;y<T_PH;y++)for(int x=0;x<T_PW;x++){if(T_PX+x<ox||T_PX+x>=ox+open)continue;if(x<sx+((y*5)%7)-3)continue;if((x+y)&1)dot(T_PX+x,T_PY+y,1);}
         if(open>0)card(ox-1,T_PY-1,open+2,T_PH+2,0,1);
-        if(t>=T_WIN&&t<T_WIN+24&&((t-T_WIN)>>2)%2==0){box(T_PX,T_PY,T_PW,T_PH,1);clip_on(T_PX,T_PY,T_PW,T_PH);Sm("PRESS A TO PLAY",T_PY+4,0);clip_off();}   // flashes like a winner
-        else{clip_on(T_PX,T_PY,sx>0?sx:0,T_PH);Sm("PRESS A TO PLAY",T_PY+4,1);clip_off();}
+        if(t>=T_WIN&&t<T_WIN+24&&((t-T_WIN)>>2)%2==0){box(T_PX,T_PY,T_PW,T_PH,1);clip_on(T_PX,T_PY,T_PW,T_PH);Sm(titleNext?"GOOD LUCK!":"PRESS A TO PLAY",T_PY+4,0);clip_off();}   // flashes like a winner
+        else{clip_on(T_PX,T_PY,sx>0?sx:0,T_PH);Sm(titleNext?"GOOD LUCK!":"PRESS A TO PLAY",T_PY+4,1);clip_off();}
         if(t>=T_SC0&&sx<T_PW){int ex=T_PX+sx;for(int k=0;k<3;k++){int a=(t*7+k*13)%9;dot(ex+(k-1)*3,T_PY+T_PH+1+(a%3),1);}}}   // shavings falling off
 }
 // one note at a time on the buzzer; 0 = quiet
@@ -380,7 +380,8 @@ static void draw(void){
         Sm(sel<nnets&&nets[sel].open?"Open network, no password":nnets?"2.4 and 5 GHz both work":"No networks found",55,1);break;}
     case S_KIND:set_list();title("Address",stepn(2));list(16,3,false);Sm("Public address only, no seed words",55,1);break;
     case S_POOL:{set_list();title("Pool",stepn(3));list(16,3,false);char h[48],e[20];
-        if(sel<NPOOLS){if(POOL_FLOOR[sel]<=0)strcpy(h,"0% fee, share time not published");else{every(POOL_FLOOR[sel],e);snprintf(h,sizeof h,"%sa share every %s%s",sel==0?"Best pick: ":"",e,sel>=2?", 0% fee":"");}}
+        if(sel<NPOOLS){static const char *ABOUT[NPOOLS]={"Free, made for tiny miners like this","NMMiner's server in Australia","Community run, 0% fee","Jay's pick: 0% fee, live leaderboards"};
+            strcpy(h,ABOUT[sel]);(void)e;}   // one line about each pool (no share times)
         else strcpy(h,"Any pool, as name:port");Sm(h,55,1);break;}
     case S_MENU:set_list();title("Settings",NULL);list(16,3,true);break;
     case S_ERASE:title("Start over?",NULL);Sm("This erases your address, pool,",24,1);Sm("best guess and shares.",32,1);Sm("A erase   B keep",52,1);break;

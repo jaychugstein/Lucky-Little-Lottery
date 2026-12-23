@@ -16,7 +16,7 @@ Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/T
   <img src="pictures/title.gif" alt="The title: letters drop onto a scratch ticket, the silver panel is scratched off, and the POOM's lights follow along">
 </p>
 
-**Version 1.0** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
+**Version 1.0.1** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
 
 ## What you see
 
@@ -93,7 +93,7 @@ You type everything on the POOM itself. It asks once, then remembers:
 
 **Typos are caught.** Every Bitcoin address carries its own checksum, so a mistyped one can't slip through. If a letter is off, the app works out which one and tells you: *"Typo in address. Letter 17 looks wrong."* It catches two swapped letters as well. Press **A** and it takes you straight to that letter to fix it.
 
-After that, it opens straight to your stats. Each time, it plays the title, tunes itself up for about eight seconds and starts guessing.
+After that, it opens straight to your stats. Each time, it plays the title (the scratch ticket reveals **GOOD LUCK!**), tunes itself up for about eight seconds and starts guessing.
 
 ### Buttons
 
@@ -113,31 +113,29 @@ A **solo pool** does the paperwork of mining for you: it hands out the work and 
 
 All four pools take every kind of address the app does.
 
-### FindMyBlock · Jay's pick
+### [FindMyBlock](https://findmyblock.xyz) · Jay's pick
 
-`eu.findmyblock.xyz:3335`
+**Website:** [findmyblock.xyz](https://findmyblock.xyz) · **In the app:** `eu.findmyblock.xyz:3335`
 
-The most interesting of the four. It charges no fee and needs no account, and a block you find is paid in full to your address. What makes it fun is the website: live leaderboards, a hall of miners' records, and the pool's combined chance of finding a block. There's also a chart of the latest Bitcoin blocks, drawn wider the longer each one took to find. It's a good place to watch your little POOM line up against everyone else. It's built on the open-source Public Pool.
+The most interesting of the four. It charges no fee and needs no account, and a block you find is paid in full to your address. What makes it fun is the website: live leaderboards, a hall of miners' records, and the pool's combined chance of finding a block. There's also a chart of the latest Bitcoin blocks, drawn wider the longer each one took to find. It's a good place to watch your little POOM line up against everyone else. In the app's pool list it's marked **Jay's pick**. It's built on the open-source Public Pool.
 
-It doesn't publish how hard its shares are, so the app can't say how often you'll get one.
+### [NMMiner Solo](https://solobtc.nmminer.com)
 
-### NMMiner Solo
+**Website:** [solobtc.nmminer.com](https://solobtc.nmminer.com) · **In the app:** `solobtc.nmminer.com:3333`
 
-`solobtc.nmminer.com:3333`
+Free and open source, built on Public Pool for NMMiner's own tiny ESP32 miners, so it's made for devices like the POOM. It has the easiest shares of the four, so this is where you'll see the most of them. A good pick if you like watching numbers go up.
 
-Free and open source, built on Public Pool for NMMiner's own tiny ESP32 miners, so it's made for devices like the POOM. It has the easiest shares of the four, so this is where you'll see the most of them: about one every 30 seconds at 130 KH/s. A good pick if you like watching numbers go up.
+### [NMMiner AU](https://au.solobtc.nmminer.com)
 
-### NMMiner AU
+**Website:** [au.solobtc.nmminer.com](https://au.solobtc.nmminer.com) · **In the app:** `au.solobtc.nmminer.com:3333`
 
-`au.solobtc.nmminer.com:3333`
+The same NMMiner pool, on a server in Australia. Pick it if you're nearer that side of the world.
 
-The same NMMiner pool, on a server in Australia. Pick it if you're nearer that side of the world. Shares are a little harder here, about one every 5 to 6 minutes at 130 KH/s.
+### [NerdMiner.io](https://nerdminer.io)
 
-### NerdMiner.io
+**Website:** [nerdminer.io](https://nerdminer.io) · **In the app:** `pool.nerdminer.io:3333`
 
-`pool.nerdminer.io:3333`
-
-A community-run pool that's been going since 2023, kept up by donations rather than run as a business. It has no fee, no account and no sign-up. Its easiest shares are much harder than the others', so at the POOM's speed you'd get one every 9 hours or so. It's for people who don't need to see much happening.
+A community-run pool that's been going since 2023, kept up by donations rather than run as a business. It has no fee, no account and no sign-up. Its shares are much harder to get than the others', so they come along rarely. It's for people who don't need to see much happening.
 
 ### Type your own
 
