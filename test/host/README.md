@@ -19,3 +19,5 @@ gcc -O1 -w -I. -I../../main -o backup backup.c ../../main/gfx.c ../../main/mine.
 gcc -O1 -w -I. -I../../main -o viewtest viewtest.c ../../main/gfx.c ../../main/mine.c -lm
 ./viewtest   # 10 minutes of mining: the screen must look the same as 1.0.2 at every moment
 ```
+
+The pool connection has its own test in `test/net/`: `./run.sh`

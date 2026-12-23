@@ -28,7 +28,7 @@ extern volatile bool g_mine_on;      // app wants mining (stats screen and stop 
 extern volatile float g_duty;        // 0..1 from the heat guard
 extern volatile double g_rate;       // guesses per second, smoothed
 extern volatile double g_best;       // best this session (difficulty)
-extern volatile uint32_t g_shares;   // found this session
+extern volatile uint32_t g_shares;   // found and sent this session (the screen counts the ones the pool accepted)
 extern volatile uint64_t g_guesses;
 // events for the UI, set by the miner, cleared by the UI
 extern volatile bool ev_best, ev_share, ev_block;

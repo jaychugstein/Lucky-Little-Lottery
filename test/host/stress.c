@@ -33,6 +33,7 @@ int main(void){
     temp=te;sim_rssi=(int)rs;sim_sdiff=sd;sim_ndiff=nd;SV.ndiff=nd;last_share_us=ag<0?-1:now_us-(int64_t)(ag*1e6);sim_pool=PICK(PN);
     hot=PICK(kinds);pstate=PICK(kinds)==0?POOL_OFF:POOL_LIVE;
     bestT=(it%3==0)?tick:-999;shareT=(it%3==1)?tick:-999;
+    sim_acc=(uint32_t)PICK(SH);sim_rej=(uint32_t)PICK(SH);if(sim_acc>2000000000u)sim_acc=2000000000u;if(sim_rej>2000000000u)sim_rej=2000000000u;sim_backup=PICK(kinds)==0;
     page=0;shot("Stats");page=1;shot("Odds");page=2;shot("Pool");
     {const char*MM[]={"software","full","overlap+ -1/-1","tight2 5/4","tight -1/-1","overlap+"};double TR[]={0,999,151234,999999,9999999},BU[]={0,1.62,99.99,999.99},US[]={-1,0,0.008,0.5,1};
      sim_meth=PICK(MM);sim_tr=PICK(TR);sim_bu=PICK(BU);ui_share=PICK(US);page=3;shot("Speed");}}

@@ -16,7 +16,7 @@ Lucky Little Lottery is a solo Bitcoin miner for the [POOM](https://github.com/T
   <img src="pictures/title.gif" alt="The title: letters drop onto a scratch ticket, the silver panel is scratched off, and the POOM's lights follow along">
 </p>
 
-**Version 1.0.3** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
+**Version 1.0.4** · [What you see](#what-you-see) · [The odds](#the-odds) · [Setting it up](#setting-it-up) · [The pools](#the-pools) · [Speed and safety](#speed-and-safety) · [Put it on your POOM](#put-it-on-your-poom)
 
 ## What you see
 
@@ -28,7 +28,7 @@ Press **Left** and **Right** to flip between four screens.
 
 - **Stats:** how fast it's guessing, in KH/s (thousands of guesses a second), and whether it's mining. Below that are your **best** guess so far, how many **shares** the pool has accepted, and how long it's been running. Your best is shown as odds: "1 in 335M" means that guess was as lucky as one in 335 million.
 - **Odds:** how hard Bitcoin is right now, your odds of winning today, and how long you'd wait on average. It's usually billions of years. That's the joke, and also the point.
-- **Pool:** which pool you're on, how hard a share is there, when you last got one, and your Wi-Fi signal.
+- **Pool:** which pool you're on, how hard a share is there, when the pool last accepted one, how many it has rejected since you opened the app, and your Wi-Fi signal.
 - **Speed:** which way of hashing the speed test picked, how fast it was at startup, how long one hashing step takes, and how much of the chip the screen and lights use.
 
 The numbers are live. Difficulty comes from the pool, and your speed is measured as it runs. The screen is only redrawn when something on it changes, so it looks just as smooth while more of the chip goes to guessing.
@@ -48,29 +48,29 @@ You can set them to on, party only or off, with three brightness levels, in **Se
 The POOM's screen is an OLED. Like any OLED, a picture left on it for days can burn in and leave a faint shadow for good. A miner is exactly the kind of thing you leave running, so by default the screen **dims after a minute** and **switches off after ten**. The lights keep breathing green, so you can still see it's mining. Press any button and the screen comes back. A found block wakes it by itself. If you'd rather keep it lit, set **Screen** to **Always on** in Settings.
 
 <p align="center">
-  <img src="pictures/speed.jpg" alt="Lucky Little Lottery 1.0.2 mining on a real POOM: 143 KH/s, 24 shares, 24 °C" width="520">
+  <img src="pictures/speed.jpg" alt="Lucky Little Lottery mining on a real POOM: 146 KH/s, 293 shares, 23 °C" width="520">
 </p>
 
-<p align="center"><i>On a real POOM: mining at 143 KH/s.</i></p>
+<p align="center"><i>On a real POOM: mining at 146 KH/s, with its lights going off for a share.</i></p>
 
 ## The odds
 
-Here's the honest maths, at the POOM's 143 KH/s and Bitcoin's difficulty in December 2026 (about 135 trillion).
+Here's the honest maths, at the POOM's 146 KH/s and Bitcoin's difficulty in December 2026 (about 135 trillion).
 
-To find a block, one guess has to beat odds of about **1 in 578,000,000,000,000,000,000,000**. Your POOM makes 143,000 of those guesses every second. That works out to:
+To find a block, one guess has to beat odds of about **1 in 578,000,000,000,000,000,000,000**. Your POOM makes 146,000 of those guesses every second. That works out to:
 
 | | Your POOM's chance of a block |
 | --- | --- |
-| **Today** | 1 in 47 trillion |
-| **This year** | 1 in 128 billion |
-| **Average wait** | 128 billion years |
+| **Today** | 1 in 46 trillion |
+| **This year** | 1 in 126 billion |
+| **Average wait** | 126 billion years |
 
 To put that in perspective:
 
 - **The universe is about 13.8 billion years old.** Your average wait is about **nine universes** long. The Sun will burn out long before your turn comes up.
 - **A single Lotto 6/49 ticket** (1 in 13,983,816) is about **3.3 million times** more likely to win the jackpot than your POOM is to find a block today.
 - In fact, your POOM finding a block today is only about **4 times likelier** than you **winning the 6/49 jackpot two draws in a row**.
-- An American is about **85,000 times** more likely to be **struck by lightning** this year than your POOM is to find a block this year.
+- An American is about **83,000 times** more likely to be **struck by lightning** this year than your POOM is to find a block this year.
 - Mining for a whole year gives you about the same odds as **flipping a coin and getting heads 37 times in a row**. Mining today is more like 45 heads in a row.
 - If someone picked **one person at random out of everyone on Earth**, you'd be about **15 times** more likely to be the one picked than your POOM is to find a block this year.
 
@@ -144,11 +144,11 @@ A community-run pool that's been going since 2023, kept up by donations rather t
 
 ### Type your own
 
-Choose **Type my own** and enter any pool as `name:port`. If your pool stops answering, the app moves on to the next one on the list and tries yours again after 10 minutes.
+Choose **Type my own** and enter any pool as `name:port`. If your pool stops answering, the app moves on to the next one on the list and tries yours again every 10 minutes. While it's on a backup, the stats screen says **on backup** instead of mining, and the Pool page shows which one. Shares found on a backup show up on that pool's website, not on yours.
 
 ## Speed and safety
 
-Version 1.0.2 guesses at about **143 KH/s** on a real POOM, up from 130 in version 1.0.1. Version 1.0.3 adds faster hashing code and gives the screen and lights less of the chip. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
+It guesses at about **146 KH/s** on a real POOM, up from 130 in version 1.0.1. A pool's website works out your speed from the shares it gets, so its number jumps around. The one on your POOM is the one to trust. The fastest known miner on this chip, NMMiner, gets up to 150 KH/s on its own hardware.
 
 How it gets there:
 
@@ -171,7 +171,7 @@ What keeps your POOM safe:
 
 ## What it doesn't do
 
-- **It won't make you money.** At 143 KH/s, the average wait for a block is billions of years. It's a lottery ticket that never stops printing, and a fun way to watch Bitcoin work. It's not an investment.
+- **It won't make you money.** At 146 KH/s, the average wait for a block is billions of years. It's a lottery ticket that never stops printing, and a fun way to watch Bitcoin work. It's not an investment.
 - **It never asks for your seed words or private keys.** It only needs the public address that you'd give someone to pay you.
 - **It never sends anything anywhere but your pool.** It talks to the pool you pick and nothing else.
 
@@ -220,6 +220,7 @@ The app is `build/lucky_little_lottery.bin`. It runs from the POOM's game slot.
 | `test/t_core.c` | Checks hashing and addresses on a computer |
 | `test/pool_ref.js` | Checks block headers against Public Pool's rules |
 | `test/host/` | Runs the whole app on a computer: every screen, setup, the SD card backup, a check that the screen looks the same as 1.0.2, and a check that no number ever grows out of its box |
+| `test/net/` | Runs the pool connection against pretend pools: accepted and rejected shares, and going to a backup and back |
 | `test/turbo/` | Checks every way of hashing, and the software guesser, against plain SHA-256 |
 
 ## Licence

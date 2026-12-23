@@ -24,4 +24,6 @@ int  pool_state(void);
 const char *pool_name_now(void);    // the pool actually in use (can be a backup)
 double pool_share_diff(void);       // 0 until the pool says
 double pool_net_diff(void);         // from the current job, 0 until the first job
-uint32_t pool_accepted(void);
+uint32_t pool_accepted(void);       // shares the pool said yes to, since the app opened
+uint32_t pool_rejected(void);       // shares it said no to
+bool pool_on_backup(void);          // true while a backup is standing in for the pool you picked

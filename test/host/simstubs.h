@@ -33,7 +33,7 @@ bool wifi_join(const char*s,const char*p,int t){return true;}bool wifi_up(void){
 bool shared_wifi_get(char s[33],char p[65]){if(!saved_wifi)return false;strcpy(s,"Home WiFi");strcpy(p,"secret123");return true;}
 void shared_wifi_set(const char*s,const char*p){saved_wifi=true;}
 void pool_start(int i,const char*c,const char*a){pstate=POOL_LIVE;}void pool_stop(void){pstate=POOL_OFF;}int pool_state(void){return pstate;}
-const char*sim_pool="NMMiner Solo";double sim_sdiff=0.001,sim_ndiff=134.68e12;const char*pool_name_now(void){return sim_pool;}double pool_share_diff(void){return sim_sdiff;}double pool_net_diff(void){return sim_ndiff;}uint32_t pool_accepted(void){return 0;}
+const char*sim_pool="NMMiner Solo";double sim_sdiff=0.001,sim_ndiff=134.68e12;const char*pool_name_now(void){return sim_pool;}double pool_share_diff(void){return sim_sdiff;}double pool_net_diff(void){return sim_ndiff;}uint32_t sim_acc,sim_rej;bool sim_backup;uint32_t pool_accepted(void){return sim_acc;}uint32_t pool_rejected(void){return sim_rej;}bool pool_on_backup(void){return sim_backup;}
 double miner_speed_test(int ms){g_rate=150000;return 150000;}const char*sim_meth="tight2 3/2";double sim_tr=151234,sim_bu=1.62;double miner_test_rate(void){return sim_tr;}double miner_block_us(void){return sim_bu;}const char*miner_method(void){return sim_meth;}bool miner_uses_hw(void){return true;}void miner_start(void){}
 uint32_t net_work_gen(void){return 0;}bool net_get_work(work_t*w){return false;}void net_submit(const char*a,const char*b,uint32_t c,uint32_t d){}
 // a pretend SD card for the backup (1.0.3): sim_card 0 means no card in the POOM

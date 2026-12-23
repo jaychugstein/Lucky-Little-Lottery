@@ -104,7 +104,7 @@ void shared_wifi_set(const char *ssid,const char *pass){
 static SemaphoreHandle_t s_mx;static QueueHandle_t s_subq;
 static job_t s_job;static bool s_have_job;static uint32_t s_gen;
 static uint8_t s_en1[16];static int s_en1n,s_en2n=4;static uint64_t s_en2;
-static volatile double s_sdiff,s_ndiff;static volatile uint32_t s_acc;static volatile int s_state;
+static volatile double s_sdiff,s_ndiff;static volatile uint32_t s_acc,s_rej;static volatile int s_state;
 static char s_user[100];static int s_pool;static char s_custom[64];static volatile int s_restart;static volatile int s_using;static TaskHandle_t s_task;
 typedef struct{char id[64],en2[20];uint32_t ntime,nonce;}sub_t;
 
@@ -112,6 +112,8 @@ int pool_state(void){return s_state;}
 double pool_share_diff(void){return s_sdiff;}
 double pool_net_diff(void){return s_ndiff;}
 uint32_t pool_accepted(void){return s_acc;}
+uint32_t pool_rejected(void){return s_rej;}
+bool pool_on_backup(void){return s_pool>=0&&s_using!=s_pool;}
 const char *pool_name_now(void){return s_using<NPOOLS?POOL_NAME[s_using]:"Your pool";}
 uint32_t net_work_gen(void){return s_gen;}
 bool net_get_work(work_t *w){
@@ -171,18 +173,25 @@ static bool on_line(int fd,char *line,int *stage){
             sock_send(fd,"{\"id\":3,\"method\":\"mining.suggest_difficulty\",\"params\":[0.001]}\n");
             snprintf(out,sizeof out,"{\"id\":2,\"method\":\"mining.authorize\",\"params\":[\"%s\",\"x\"]}\n",s_user);sock_send(fd,out);*stage=2;
         }else if(i==2){if(!cJSON_IsTrue(res)){cJSON_Delete(m);return false;}*stage=3;if(s_have_job&&s_sdiff>0)s_state=POOL_LIVE;}
-        else if(i>=10){if(cJSON_IsTrue(res))s_acc++;}
+        else if(i>=10){if(cJSON_IsTrue(res))s_acc++;else s_rej++;}   // the pool's answer to a share
     }
     cJSON_Delete(m);
     if(*stage>=3&&s_have_job&&s_sdiff>0)s_state=POOL_LIVE;
     return true;
 }
+// 1.0.4: a backup only stands in for so long, then your own pool gets another try, even if the backup is working fine
+#ifndef BACKUP_US
+#define BACKUP_US 600000000LL
+#endif
+static int64_t s_backup_since;
+static bool backup_over(void){return s_using!=s_pool&&s_backup_since&&esp_timer_get_time()-s_backup_since>BACKUP_US;}
 static bool run_session(const char *hostport){
     int fd=pool_connect(hostport);if(fd<0)return false;
+    xQueueReset(s_subq);   // shares found for the last connection mean nothing to this one
     xSemaphoreTake(s_mx,portMAX_DELAY);s_have_job=false;s_sdiff=0;s_gen++;xSemaphoreGive(s_mx);
     sock_send(fd,"{\"id\":1,\"method\":\"mining.subscribe\",\"params\":[\"" AGENT "\"]}\n");
     static char buf[16384];int len=0,stage=1,sid=10;int64_t last=esp_timer_get_time();bool good=false;
-    while(!s_restart){
+    while(!s_restart&&!backup_over()){
         int r=recv(fd,buf+len,sizeof buf-1-len,0);
         if(r>0){len+=r;buf[len]=0;last=esp_timer_get_time();char *s=buf,*nl;
             while((nl=strchr(s,'\n'))){*nl=0;if(!on_line(fd,s,&stage)){DBG("  [net] line ended session: %.80s\n",s);close(fd);return good;}s=nl+1;}
@@ -198,14 +207,14 @@ static bool run_session(const char *hostport){
     close(fd);return good;
 }
 static void pool_task(void *a){
-    int fails=0;int64_t on_backup_since=0;
+    int fails=0;
     for(;;){
-        if(s_restart){s_restart=0;fails=0;s_using=s_pool;}
+        if(s_restart){s_restart=0;fails=0;s_using=s_pool;s_backup_since=0;}
         if(s_pool<0){s_state=POOL_OFF;vTaskDelay(pdMS_TO_TICKS(200));continue;}
         if(!wifi_up()){s_state=POOL_CONNECTING;vTaskDelay(pdMS_TO_TICKS(500));continue;}
         s_state=POOL_CONNECTING;
-        // on a backup for 10 minutes: try yours again
-        if(s_using!=s_pool&&on_backup_since&&esp_timer_get_time()-on_backup_since>600000000LL){s_using=s_pool;on_backup_since=0;fails=0;}
+        // on a backup for 10 minutes: try yours again. One try is enough: if it still isn't answering, it's straight back to a backup
+        if(backup_over()){s_using=s_pool;s_backup_since=0;fails=2;}
         const char *hp=s_using<NPOOLS?POOL_HOST[s_using]:s_custom;
         bool good=run_session(hp);
         s_state=POOL_CONNECTING;
@@ -213,7 +222,7 @@ static void pool_task(void *a){
         if(good){fails=0;vTaskDelay(pdMS_TO_TICKS(1000));continue;}
         if(++fails>=3){fails=0;   // your pool isn't answering: move to the next one on the list
             int nxt=s_using>=NPOOLS?0:(s_using+1)%NPOOLS;if(nxt==s_pool&&s_pool<NPOOLS)nxt=(nxt+1)%NPOOLS;
-            s_using=nxt;if(!on_backup_since)on_backup_since=esp_timer_get_time();}
+            s_using=nxt;if(!s_backup_since)s_backup_since=esp_timer_get_time();}
         vTaskDelay(pdMS_TO_TICKS(3000));
     }
 }

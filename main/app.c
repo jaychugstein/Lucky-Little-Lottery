@@ -353,10 +353,11 @@ static void lights(void){
 // ---------------------------------------------------------------- drawing
 static void dots(int n){for(int i=0;i<4;i++){if(i==n)box(102+i*6,7,4,3,1);else box(103+i*6,8,2,1,1);}}
 static void rows(const char *a[],const char *b[],int n){int g2=n>3?11:15;for(int i=0;i<n;i++){int y=16+i*g2;S(a[i],4,y+3,1);Jr(b[i],123,y,1,1);if(i<n-1&&n<4)box(4,y+g2-2,120,1,1);}}
+static void rows4(const char *a[],const char *b[]){for(int i=0;i<4;i++){int y=19+i*11;S(a[i],4,y,1);Sr(b[i],123,y,1);if(i<3)box(4,y+8,120,1,1);}}   // four lines: Pool and Speed
 static void draw_stats(void){
     bool conn=pool_state()!=POOL_LIVE,live=!conn&&hot!=2;char v[24],tail[24],tt[12],a[80];
     card(2,2,124,30,0,1);if(conn)strcpy(v,"--");else snprintf(v,sizeof v,"%.0f",g_rate/1e3);int e=J(v,7,7,1,2);S("KH/s",e+3,22,1);
-    const char *st=!wifi_up()?"no Wi-Fi":conn?"connecting":hot==2?"cooling":hot?"warm":"mining";
+    const char *st=!wifi_up()?"no Wi-Fi":conn?"connecting":hot==2?"cooling":hot?"warm":pool_on_backup()?"on backup":"mining";
     full_addr(a);int l=strlen(a);snprintf(tail,sizeof tail,"%.4s...%s",a,l>4?a+l-4:"");if(isnan(temp))strcpy(tt,"-- C");else snprintf(tt,sizeof tt,"%d C",temp<0?0:(int)lroundf(temp));
     int dx=121-Sw(st)-8;if(live&&tick%60<40)box(dx+1,7,3,3,1);else if(!live)card(dx,6,5,5,0,1);
     Sr(st,121,6,1);Sr(tail,121,14,1);
@@ -374,7 +375,10 @@ static void draw_odds(void){double need=ndiff()*4294967296.0,R=rate_now();char d
     title("Odds",NULL);dots(1);const char *A[3]={"Network difficulty","Odds today","Average wait"},*B[3]={d,o,w};rows(A,B,3);}
 static void draw_pool(void){char sd[16],ag[16],rs[16];diffstr(pool_share_diff(),sd);ago(ag);snprintf(rs,sizeof rs,"%d dBm",wifi_rssi()<-99?-99:wifi_rssi());
     title("Pool",NULL);dots(2);Sr(rs,95,5,1);sig(95-Sw(rs)-15,4,bars(wifi_rssi()),1);
-    const char *A[3]={"Name","Share difficulty","Last share"},*B[3]={fit(pool_name_now(),123-(4+Sw("Name")+6),true),sd,ag};rows(A,B,3);}
+    // 1.0.4: how many shares the pool turned down since the app opened, and a label that says when this is a backup
+    char rj[28],r1[16],r2[16];uint32_t no=pool_rejected(),all=no+pool_accepted();short_num(no,r1);short_num(all,r2);snprintf(rj,sizeof rj,"%s of %s",r1,r2);
+    const char *nm=pool_on_backup()?"Backup pool":"Name";
+    const char *A[4]={nm,"Share difficulty","Last share","Rejected"},*B[4]={fit(pool_name_now(),123-(4+Sw(nm)+6),false),sd,ag,rj};rows4(A,B);}
 // 1.0.3 speed test: what the speed test picked, and how much of the chip the screen and lights use
 static float ui_share=-1;   // share of the chip's time the app's main loop and the screen task used over the last 5 seconds
 static void cpu_share(void){
@@ -389,7 +393,7 @@ static void draw_speed(void){char a[24],b[16],c[16],d[16];
     if(miner_block_us()>0)snprintf(c,sizeof c,"%.2f us",miner_block_us());else strcpy(c,"--");
     if(ui_share<0)strcpy(d,"--");else snprintf(d,sizeof d,"%.1f%%",ui_share*100);
     title("Speed",NULL);dots(3);const char *A[4]={"Way picked","Startup test","One SHA block","Screen, lights"},*B[4]={a,b,c,d};
-    for(int i=0;i<4;i++){int y=19+i*11;S(A[i],4,y,1);Sr(B[i],123,y,1);if(i<3)box(4,y+8,120,1,1);}}
+    rows4(A,B);}
 // what the mining screens show, boiled down to one number: when it changes, the screen needs drawing
 static uint32_t view_key(void){
     uint32_t k=2166136261u;
@@ -400,7 +404,7 @@ static uint32_t view_key(void){
     MIX(llround(g_rate/1e3));MIX(llround(rate_now()/1e3));MIXD(g_life_best);MIX(SV.life_shares);MIXD(ndiff());MIXD(pool_share_diff());
     MIX(up0?(now-up0)/1000000:-1);MIX(last_share_us>=0?(now-last_share_us)/1000000:-1);   // the uptime and "last share" clocks, to the second
     MIX(tick%60<40);MIX(tick-bestT<120&&tick-bestT>=0);MIX(tick-shareT<30&&tick-shareT>=0);   // the live dot's blink and the boxes that flash
-    MIXD(ui_share);MIXD(miner_test_rate());MIXD(miner_block_us());MIX((uintptr_t)pool_name_now());
+    MIXD(ui_share);MIXD(miner_test_rate());MIXD(miner_block_us());MIX((uintptr_t)pool_name_now());MIX(pool_rejected());MIX(pool_accepted());MIX(pool_on_backup());
     #undef MIXD
     #undef MIX
     return k;}
@@ -499,7 +503,8 @@ void app_frame(void){
         if(held>=0&&++hT>18&&hT%5==0&&(scr==S_KEYS||scr==S_REVIEW))press(KC[held]);
         if((b&(K_L|K_A|K_B))==(K_L|K_A|K_B)){++chord;if(chord==90)save();if(chord==180)exit_to_poom();}else chord=0;   // POOM 1.0.20+ leaves at 2 s; save at 1.5 s; older firmware: we leave at 3 s
         // mining events
-        {static uint32_t seen;uint32_t sh=g_shares;if(sh<seen)seen=sh;if(sh>seen){SV.life_shares+=sh-seen;seen=sh;last_share_us=esp_timer_get_time();dirty=true;}}
+        // 1.0.4: a share counts when the pool says yes to it, not when it's found
+        {static uint32_t seen;uint32_t sh=pool_accepted();if(sh!=seen){SV.life_shares+=sh-seen;seen=sh;last_share_us=esp_timer_get_time();dirty=true;ev_share=true;}}
         if(ev_share){ev_share=false;if(scr==S_MINE||scr==S_STOP)shareT=tick;}
         if(ev_best){ev_best=false;dirty=true;if((scr==S_MINE||scr==S_STOP)&&!tune&&esp_timer_get_time()-up0>5000000){bestT=tick;bell();}}
         if(ev_block){ev_block=false;won=1;save();if(SV.snd)tone(1568,600);}

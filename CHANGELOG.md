@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4 (December 2026)
+
+- SHARES now counts only the shares the pool accepts. Before, it counted every share found, even one that was turned down or lost on the way. The share lights wait for the pool's yes too.
+- The Pool page has a new line, Rejected: how many shares the pool has turned down since the app opened.
+- When a backup pool is standing in for yours, the stats screen says "on backup" and the Pool page says "Backup pool".
+- Fixed: once on a backup, the app could stay there until the backup dropped out. Now it tries your own pool again every 10 minutes.
+- Shares found just before the connection drops are no longer sent to the next pool, which could only reject them.
+- The small number 9 is easier to tell from a 3.
+- The hashing code, heat guard, freeze checks and power-dip protection are unchanged. No overclocking and no voltage changes.
+
 ## 1.0.3 (December 2026)
 
 - Faster hashing code. The software guesser is laid out by hand for the POOM's chip, with everything that's the same for every guess worked out ahead of time: about 57 steps a round, down from 94.

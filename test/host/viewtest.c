@@ -11,7 +11,9 @@ int main(void){
     for(int f=0;f<60*600;f++){   // ten minutes of frames
         now_us+=16667;
         if(f%60==0){g_rate=140000+(seed=seed*1103515245+12345)%15000;}             // the rate updates once a second
-        if(f%1800==900){ev_share=true;g_shares++;}                                   // a share now and then
+        if(f%1800==900)sim_acc++;                                                    // a share accepted now and then
+        if(f%2600==1300)sim_rej++;                                                   // and one turned down
+        if(f%8000==5000)sim_backup=!sim_backup;                                      // a backup pool takes over, then hands back
         if(f%5000==2500){g_life_best*=1.5;g_life_best+=1;ev_best=true;}             // a new best
         if(f%3000==1500)sim_rssi=-50-(seed%40);                                      // Wi-Fi signal moves
         if(f%9000==4000)pstate=POOL_CONNECTING;if(f%9000==4300)pstate=POOL_LIVE;     // the pool drops and comes back

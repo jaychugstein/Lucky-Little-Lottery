@@ -321,7 +321,7 @@ static void check(const work_t *w,uint32_t nonce,const uint8_t hash[32]){
     if(d>g_life_best){g_life_best=d;ev_best=true;}
     if(d>=w->share_diff){
         uint32_t ntime=w->hdr[68]|w->hdr[69]<<8|w->hdr[70]<<16|(uint32_t)w->hdr[71]<<24;
-        net_submit(w->job_id,w->en2hex,ntime,nonce);g_shares++;ev_share=true;
+        net_submit(w->job_id,w->en2hex,ntime,nonce);g_shares++;   // found and sent. It only counts once the pool says yes (app.c)
     }
     if(w->net_diff>0&&d>=w->net_diff)ev_block=true;
 }
